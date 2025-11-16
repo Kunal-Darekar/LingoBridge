@@ -1,0 +1,14 @@
+{
+  "sourceLocale": "en",
+  "locales": ["es", "fr", "de", "hi", "ja", "pt", "ru", "zh", "ar"],
+  "files": {
+    "public/locales/**/*.json": {
+      "format": "json"
+    }
+  },
+  "engine": "llm",
+  "llm": {
+    "provider": "openai",
+    "model": "gpt-4-turbo"
+  }
+}

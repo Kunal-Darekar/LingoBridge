@@ -1,0 +1,142 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ===========================================================================
+  # BUILD JOB
+  # ===========================================================================
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Lint code
+        run: npm run lint || true
+
+      - name: Build project
+        run: npm run build
+        env:
+          LINGO_API_KEY: ${{ secrets.LINGO_API_KEY }}
+          NEXT_PUBLIC_API_URL: https://lingobr idge.vercel.app
+
+      - name: Run tests
+        run: npm run test -- --passWithNoTests
+        env:
+          LINGO_API_KEY: ${{ secrets.LINGO_API_KEY }}
+
+  # ===========================================================================
+  # DEPLOY JOB (only on main branch)
+  # ===========================================================================
+  deploy:
+    name: Deploy to Vercel
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        uses: vercel/action@main
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          production: true
+        env:
+          LINGO_API_KEY: ${{ secrets.LINGO_API_KEY }}
+          NEXT_PUBLIC_API_URL: https://lingobr idge.vercel.app
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '✅ Build passed! Ready to merge.'
+            })
+
+  # ===========================================================================
+  # LINGO TRANSLATION JOB (Optional - on schedule or manual trigger)
+  # ===========================================================================
+  lingo-translate:
+    name: Update translations via Lingo.dev
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * 0'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Lingo CLI
+        run: npx lingo.dev@latest run
+        env:
+          LINGODOTDEV_API_KEY: ${{ secrets.LINGODOTDEV_API_KEY }}
+
+      - name: Commit translations
+        run: |
+          git config --global user.name "Lingo Bot"
+          git config --global user.email "bot@lingo.dev"
+          git add public/locales/
+          git commit -m "chore: auto-update translations via Lingo.dev" || echo "No changes to commit"
+          git push
+
+# ===========================================================================
+# SECRETS REQUIRED
+# ===========================================================================
+# GitHub Secrets (go to repo → Settings → Secrets and variables → Actions):
+#
+# - LINGO_API_KEY
+#     Get from: https://console.lingo.dev
+#     Used for: Runtime translation in CI/CD
+#
+# - LINGODOTDEV_API_KEY
+#     Get from: https://console.lingo.dev
+#     Used for: Lingo CLI translation job
+#
+# - VERCEL_TOKEN
+#     Get from: https://vercel.com/account/tokens
+#     Used for: Deploying to Vercel
+#
+# - VERCEL_ORG_ID
+#     Get from: Vercel dashboard → Project settings
+#
+# - VERCEL_PROJECT_ID
+#     Get from: Vercel dashboard → Project settings

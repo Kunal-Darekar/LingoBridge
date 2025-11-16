@@ -1,0 +1,4 @@
+// Favicon SVG data URL
+export default function Favicon() {
+  return null;
+}

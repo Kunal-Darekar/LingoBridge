@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+build
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+jest.config.ts
+jest.setup.js
+.env.local
+.env.*.local

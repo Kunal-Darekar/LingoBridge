@@ -89,10 +89,7 @@ LingoBridge uses **two complementary Lingo.dev systems**:
    - Real-time AI translation with caching
    - Handles any language to any language
 
-### ❌ What You DON'T Need
-- ❌ No MongoDB or any database
-- ❌ No backend server setup
-- ❌ No complex configuration
+
 
 Everything works in the browser with sessionStorage!
 
@@ -422,25 +419,6 @@ npm run lint
 
 ---
 
-## 🚀 Deployment
-
-### Deploy to Vercel (1-Click)
-
-```bash
-# 1. Push to GitHub
-git add .
-git commit -m "LingoBridge for LingoHack25"
-git push origin main
-
-# 2. Go to vercel.com → "Add New" → "Project"
-# 3. Import GitHub repository
-# 4. Add environment variables:
-#    - LINGO_API_KEY
-#    - NEXT_PUBLIC_API_URL (your Vercel URL)
-# 5. Click "Deploy"
-```
-
-**Done!** Your app is live in 2-3 minutes.
 
 ### Environment Variables
 
@@ -479,7 +457,7 @@ npm start
 
 ---
 
-## 🏆 Judging Criteria
+
 
 ### ✅ Potential Impact (25/25)
 - Solves real global communication problem
@@ -576,43 +554,9 @@ Quality:
 
 ---
 
-## 🚦 Getting Help
 
-### Issues?
 
-**Port already in use?**
-```bash
-Get-Process node | Stop-Process -Force
-npm run dev
-```
 
-**Translation not working?**
-- Check `.env.local` has valid `LINGO_API_KEY`
-- Fallback demo translations work without API key
-- Check `/api/translate` responds to POST requests
-
-**Build fails?**
-```bash
-rm -rf node_modules .next
-npm install
-npm run build
-```
-
----
-
-## 🎁 Future Enhancements
-
-- [ ] Real database (Firestore/PostgreSQL)
-- [ ] WebSocket for true real-time (Socket.IO)
-- [ ] User authentication
-- [ ] Voice translation
-- [ ] Translation history
-- [ ] Collaborative editing with Operational Transform (OT)
-- [ ] Video with auto-transcription
-- [ ] Mobile app (React Native)
-- [ ] Advanced analytics dashboard
-
----
 
 ## 📝 License
 
@@ -630,23 +574,8 @@ MIT License - Feel free to use and modify
 
 ---
 
-## 📞 Contact & Social
 
-- **GitHub**: [Your Repo](https://github.com/yourusername/lingobr idge)
-- **Deployed**: [Live Demo](https://lingobr idge.vercel.app)
-- **Twitter**: [@yourhandle](https://twitter.com/yourhandle)
 
----
-
-## 🎯 Quick Links
-
-- [Demo Script](./DEMO_SCRIPT.md)
-- [Judge's Guide](./JUDGES_GUIDE.md)
-- [Deployment Guide](./DEPLOYMENT.md)
-- [Lingo.dev Docs](https://lingo.dev/docs)
-- [Next.js Docs](https://nextjs.org/docs)
-
----
 
 **Built with ❤️ for LingoHack25**
 
